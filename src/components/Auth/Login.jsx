@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import Mylogo from "../../assets/MyLogonew.png";
+import Mylogo from "../../assets/home.png";
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -25,8 +25,11 @@ const Login = () => {
     setError("");
     setLoading(true);
     try {
-      await login(formData.email, formData.password);
-      navigate("/");
+      const response = await login(formData.email, formData.password);
+      console.log(response);
+      if (response.status === 200) {
+        navigate("/");
+      }
     } catch (err) {
       setError(err.message || "Invalid login credentials.");
     } finally {
@@ -35,11 +38,10 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen w-screen flex items-center justify-center bg-[var(--primary-black)] p-4">
+    <div className="min-h-screen w-screen flex items-center justify-center bg-[var(--primary-black)]">
       <div className="w-full max-w-md">
         {/* Logo and Title */}
         <div className="text-center mb-10">
-          <img src={Mylogo} alt="MeriShiksha Logo" className="h-20 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-white">
             <span className="text-[var(--accent-teal)]">Meri</span>Shiksha
           </h1>

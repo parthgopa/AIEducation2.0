@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../api/axios";
-import Mylogo from "../../assets/MyLogonew.png";
+import Mylogo from "../../assets/home.png";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -89,7 +89,6 @@ const Signup = () => {
       <div className="w-full max-w-md">
         {/* Logo and Title */}
         <div className="text-center mb-10">
-          <img src={Mylogo} alt="MeriShiksha Logo" className="h-20 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-white">
             <span className="text-[var(--accent-teal)]">Meri</span>Shiksha
           </h1>

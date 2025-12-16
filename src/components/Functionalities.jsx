@@ -21,6 +21,12 @@ const Functionalities = () => {
   const [welcomeVisible, setWelcomeVisible] = useState(true);
   const navigate = useNavigate();
   const servicesSectionRef = useRef(null);
+  const [userId, setuserId] = useState(null);
+
+  useEffect(() => {
+    const userId = localStorage.getItem("userId");
+    setuserId(userId);
+  }, []);
 
   // Array of service pages
   const pages = [

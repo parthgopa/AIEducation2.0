@@ -26,10 +26,10 @@ export const AuthProvider = ({ children }) => {
       
       // Store token and user data
       localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
+      localStorage.setItem("userId", JSON.stringify(response.data.user.id));
       
       setCurrentUser(response.data.user);
-      return response.data.user;
+      return response;
     } catch (err) {
       setError(err.response?.data?.error || "An error occurred during login");
       throw err;
@@ -42,8 +42,6 @@ export const AuthProvider = ({ children }) => {
       const response = await api.post("/api/user/register", userData);
       
       // Store token and user data
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
       
       setCurrentUser(response.data.user);
       return response.data.user;
@@ -56,8 +54,9 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     // Remove token and user data from localStorage
     localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    
+    localStorage.removeItem("userId");
+    // Refresh page.
+    window.location.reload();
     setCurrentUser(null);
   };
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import Mylogo from "../../assets/MyLogonew.png";
+import Mylogo from "../../assets/home.png";
 
 const AdminHeader = () => {
   const { logout } = useAuth();
@@ -10,7 +10,7 @@ const AdminHeader = () => {
 
   const handleLogout = async () => {
     try {
-      await logout();
+      localStorage.removeItem("adminId");
       navigate('/');
     } catch (error) {
       console.error('Failed to log out', error);

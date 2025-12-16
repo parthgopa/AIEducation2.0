@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Mylogo from "../../assets/MyLogonew.png";
+import Mylogo from "../../assets/home.png";
 import api from "../../api/axios";
+import axios from "axios";
 
 const AdminRegister = () => {
+    const backendURL = import.meta.env.VITE_BACKEND_URL;
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -38,17 +41,20 @@ const AdminRegister = () => {
 
     setLoading(true);
     try {
+      console.log(formData);
       // Register the admin directly using the admin registration endpoint
-      const response = await axios.post("/api/admin/register", {
+      const response = await axios.post(`${backendURL}/api/admin/register`, {
         name: formData.name,
         email: formData.email,
         password: formData.password,
         secretKey: formData.secretKey
       });
       
+      if (response.status === 200) {
+        navigate("/admin");
+      }
       // Store token and user data
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
+      localStorage.setItem("adminId", response.data.user.id);
       
       navigate("/admin/dashboard");
     } catch (err) {

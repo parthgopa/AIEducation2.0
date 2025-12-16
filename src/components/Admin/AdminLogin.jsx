@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Mylogo from "../../assets/MyLogonew.png";
+import Mylogo from "../../assets/home.png";
 import axios from "../../api/axios";
 import Header from "../Home/Header";
 
 const AdminLogin = () => {
+  const backendURL = import.meta.env.VITE_BACKEND_URL;
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -32,8 +33,8 @@ const AdminLogin = () => {
       });
       
       // Store token and user data
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
+      // localStorage.setItem("token", response.data.token);
+      localStorage.setItem("adminId", JSON.stringify(response.data.user.id));
       
       // Navigate to admin dashboard
       navigate("/admin/dashboard");

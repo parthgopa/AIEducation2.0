@@ -27,6 +27,7 @@ jwt = JWTManager(app)
 mongo_uri = os.environ.get('MONGO_URI')
 client = MongoClient(mongo_uri)
 db = client.get_database('meri_shiksha')
+print("MongoDB URI:", mongo_uri)
 
 # Email configuration
 EMAIL_ADDRESS = os.environ.get('EMAIL_ADDRESS', 'merishiksha.noreply@gmail.com')

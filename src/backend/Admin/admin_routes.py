@@ -183,6 +183,7 @@ def is_valid_password(password):
 def admin_register():
     data = request.get_json()
     
+    print(data)
     # Validate required fields
     required_fields = ['name', 'email', 'password', 'secretKey']
     for field in required_fields:

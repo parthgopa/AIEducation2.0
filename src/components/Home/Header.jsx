@@ -1,21 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Mylogo from "../../assets/MyLogonew.png";
+import Mylogo from "../../assets/home.png";
 import { useAuth } from "../../context/AuthContext";
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { currentUser, logout } = useAuth();
-  // const { wantSubscription } = useSubscriptionToggle();
+  const wantSubscription = false;
   const navigate = useNavigate();
+  const [userId, setuserId] = useState(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 200);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const userId = localStorage.getItem("userId")
+    setuserId(userId)
+    console.log(userId)
   }, []);
 
   const handleLogout = () => {
@@ -26,11 +25,7 @@ const Header = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 h-20 ${
-        isScrolled
-          ? "bg-[var(--primary-black)]/80 backdrop-blur-md shadow-lg"
-          : "bg-transparent"
-      }`}
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 h-20 bg-[var(--primary-black)] backdrop-blur-md shadow-lg `}
     >
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
         {/* Logo */}
@@ -78,16 +73,8 @@ const Header = () => {
                 AI Help
               </a>
             </li>
-            {/* <li>
-              <Link
-                to="/admin/login"
-                className="text-white hover:text-[var(--accent-teal)] transition-colors"
-              >
-                Admin Portal
-              </Link>
-            </li> */}
 
-            {currentUser ? (
+            {userId ? (
               <>
                 <li>
                   <Link
@@ -98,28 +85,36 @@ const Header = () => {
                   </Link>
                 </li>
                 <li>
-                  <button
+                  <Link
                     onClick={handleLogout}
                     className="text-white hover:text-[var(--accent-teal)] transition-colors"
                   >
                     Logout
-                  </button>
+                  </Link>
                 </li>
-                {currentUser.role === "admin" && (
-                  <li>
-                    <Link
-                      to="/admin/dashboard"
-                      className="text-[var(--accent-teal)] hover:text-[var(--accent-teal)]/80 transition-colors"
-                    >
-                      Admin
-                    </Link>
-                  </li>
-                )}
               </>
             ) : (
-              <></>
-
+              <>
+                <li>
+                  <Link
+                    to="/login"
+                    className="text-white hover:text-[var(--accent-teal)] transition-colors"
+                  >
+                    Login
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/signup"
+                    className="text-white hover:text-[var(--accent-teal)] transition-colors"
+                  >
+                    Sign Up
+                  </Link>
+                </li>
+              </>
             )}
+
+
           </ul>
         </nav>
 
@@ -134,9 +129,8 @@ const Header = () => {
 
       {/* Mobile Navigation */}
       <div
-        className={`md:hidden fixed top-0 right-0 h-full w-64 bg-gradient-to-b from-[#1a1a2e] to-[#16213e] shadow-lg transform ${
-          isMenuOpen ? "translate-x-0" : "translate-x-full"
-        } transition-transform duration-300 p-6 z-50`}
+        className={`md:hidden fixed top-0 right-0 h-full w-64 bg-gradient-to-b from-[#1a1a2e] to-[#16213e] shadow-lg transform ${isMenuOpen ? "translate-x-0" : "translate-x-full"
+          } transition-transform duration-300 p-6 z-50`}
       >
         <button
           className="absolute top-4 right-4 text-white text-2xl hover:text-[var(--accent-teal)] transition-colors"
@@ -191,42 +185,7 @@ const Header = () => {
               Admin Portal
             </Link>
           </li> */}
-          {currentUser ? (
-            <>
-              <li>
-                <Link
-                  to="/profile"
-                  className="text-white text-lg hover:text-[var(--accent-teal)] transition-colors"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Profile
-                </Link>
-              </li>
-              <li>
-                <button
-                  onClick={handleLogout}
-                  className="text-white text-lg hover:text-[var(--accent-teal)] transition-colors"
-                >
-                  Logout
-                </button>
-              </li>
-              {currentUser.role === "admin" && (
-                <li>
-                  <Link
-                    to="/admin/dashboard"
-                    className="text-[var(--accent-teal)] text-lg hover:text-[var(--accent-teal)]/80 transition-colors"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Admin
-                  </Link>
-                </li>
-              )}
-            </>
-          ) : (
-            <>
-              
-            </>
-          )}
+
         </ul>
       </div>
     </header>

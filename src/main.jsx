@@ -95,7 +95,7 @@ function AppLayout() {
   return (
     <>
       <Header />
-        <Outlet />
+      <Outlet />
       <Footer />
     </>
   );
@@ -119,27 +119,28 @@ const router = createBrowserRouter([
   },
   {
     path: "/login",
-    element: <Login />,
+    element: (<Layout>
+      <Login /></Layout>),
   },
   {
     path: "/signup",
-    element: <Signup />,
+    element: (<Layout><Signup /></Layout>),
   },
   {
     path: "/profile",
-    element: <Profile />,
+    element: (<Layout><Profile /></Layout>),
   },
   {
     path: "/forgot-password",
-    element: <ForgotPassword />,
+    element: (<Layout><ForgotPassword /></Layout>),
   },
   {
     path: "/verify-code",
-    element: <VerifyCode />,
+    element: (<Layout><VerifyCode /></Layout>),
   },
   {
     path: "/reset-password",
-    element: <ResetPassword />,
+    element: (<Layout><ResetPassword /></Layout>),
   },
   // {
   //   path: "/subscription",
@@ -323,7 +324,7 @@ const router = createBrowserRouter([
       </Layout>
     ),
   },
-  
+
   {
     path: "/generate-mcqs/questions",
     element: (
@@ -496,7 +497,7 @@ const router = createBrowserRouter([
     ),
   },
   {
-    path: "/admin/login",
+    path: "/admin",
     element: <AdminLogin />,
   },
   {
@@ -506,9 +507,7 @@ const router = createBrowserRouter([
   {
     path: "/admin/dashboard",
     element: (
-      <Layout>
-        <AdminDashboard />{" "}
-      </Layout>
+        <AdminDashboard />
     ),
   },
   {
@@ -556,7 +555,10 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")).render(
   // <StrictMode>
   <AuthProvider>
-      <RouterProvider router={router} />
+    <RouterProvider router={router}>
+      <Header />   {/* ✅ now inside Router context */}
+    </RouterProvider>
+
   </AuthProvider>
   // {/* </StrictMode> */}
 );

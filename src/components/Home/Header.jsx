@@ -2,18 +2,17 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Mylogo from "../../assets/MyLogonew.png";
 import { useAuth } from "../../context/AuthContext";
-import { useSubscriptionToggle } from "../../context/SubscriptionToggleContext";
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { currentUser, logout } = useAuth();
-  const { wantSubscription } = useSubscriptionToggle();
+  // const { wantSubscription } = useSubscriptionToggle();
   const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 3500);
+      setIsScrolled(window.scrollY > 200);
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -27,9 +26,9 @@ const Header = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 h-20 ${
         isScrolled
-          ? "bg-[var(--primary-black)]/90 backdrop-blur-md shadow-lg"
+          ? "bg-[var(--primary-black)]/80 backdrop-blur-md shadow-lg"
           : "bg-transparent"
       }`}
     >
@@ -48,7 +47,7 @@ const Header = () => {
             <li>
               <Link
                 to="/"
-                className="text-gray-300 hover:text-[var(--accent-teal)] transition-colors"
+                className="text-white hover:text-[var(--accent-teal)] transition-colors"
               >
                 Home
               </Link>
@@ -56,44 +55,44 @@ const Header = () => {
             <li>
               <Link
                 to="/aboutUs"
-                className="text-gray-300 hover:text-[var(--accent-teal)] transition-colors"
+                className="text-white hover:text-[var(--accent-teal)] transition-colors"
               >
                 About
               </Link>
             </li>
-            <li>
+            {/* <li>
               <Link
                 to="/contactUs"
-                className="text-gray-300 hover:text-[var(--accent-teal)] transition-colors"
+                className="text-white hover:text-[var(--accent-teal)] transition-colors"
               >
                 Contact
               </Link>
-            </li>
+            </li> */}
             <li>
               <a
                 href="https://youtu.be/GNJ-4Oo9gnY?si=OBUYcBt6zUvq9UiH"
-                className="text-gray-300 hover:text-[var(--accent-teal)] transition-colors"
+                className="text-white hover:text-[var(--accent-teal)] transition-colors"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 AI Help
               </a>
             </li>
-            <li>
+            {/* <li>
               <Link
                 to="/admin/login"
-                className="text-gray-300 hover:text-[var(--accent-teal)] transition-colors"
+                className="text-white hover:text-[var(--accent-teal)] transition-colors"
               >
                 Admin Portal
               </Link>
-            </li>
+            </li> */}
 
             {currentUser ? (
               <>
                 <li>
                   <Link
                     to="/profile"
-                    className="text-gray-300 hover:text-[var(--accent-teal)] transition-colors"
+                    className="text-white hover:text-[var(--accent-teal)] transition-colors"
                   >
                     Profile
                   </Link>
@@ -101,7 +100,7 @@ const Header = () => {
                 <li>
                   <button
                     onClick={handleLogout}
-                    className="text-gray-300 hover:text-[var(--accent-teal)] transition-colors"
+                    className="text-white hover:text-[var(--accent-teal)] transition-colors"
                   >
                     Logout
                   </button>
@@ -118,28 +117,8 @@ const Header = () => {
                 )}
               </>
             ) : (
-              <>
-                {wantSubscription && (
-                  <>
-                    <li>
-                      <Link
-                        to="/login"
-                        className="text-gray-300 hover:text-[var(--accent-teal)] transition-colors"
-                      >
-                        Login
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        to="/signup"
-                        className="bg-gradient-to-r from-[var(--primary-violet)] to-[var(--accent-teal)] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-colors"
-                      >
-                        Sign Up
-                      </Link>
-                    </li>
-                  </>
-                )}
-              </>
+              <></>
+
             )}
           </ul>
         </nav>
@@ -160,7 +139,7 @@ const Header = () => {
         } transition-transform duration-300 p-6 z-50`}
       >
         <button
-          className="absolute top-4 right-4 text-white text-2xl hover:text-gray-300 transition-colors"
+          className="absolute top-4 right-4 text-white text-2xl hover:text-[var(--accent-teal)] transition-colors"
           onClick={() => setIsMenuOpen(false)}
         >
           ✕
@@ -169,7 +148,7 @@ const Header = () => {
           <li>
             <Link
               to="/"
-              className="text-white text-lg hover:text-[#00f2e2] transition-colors"
+              className="text-white text-lg hover:text-[var(--accent-teal)] transition-colors"
               onClick={() => setIsMenuOpen(false)}
             >
               Home
@@ -178,46 +157,46 @@ const Header = () => {
           <li>
             <Link
               to="/aboutUs"
-              className="text-white text-lg hover:text-[#00f2e2] transition-colors"
+              className="text-white text-lg hover:text-[var(--accent-teal)] transition-colors"
               onClick={() => setIsMenuOpen(false)}
             >
               About
             </Link>
           </li>
-          <li>
+          {/* <li>
             <Link
               to="/contactUs"
-              className="text-white text-lg hover:text-[#00f2e2] transition-colors"
+              className="text-white text-lg hover:text-[var(--accent-teal)] transition-colors"
               onClick={() => setIsMenuOpen(false)}
             >
               Contact
             </Link>
-          </li>
+          </li> */}
           <li>
             <a
               href="https://youtu.be/GNJ-4Oo9gnY?si=OBUYcBt6zUvq9UiH"
-              className="text-white text-lg hover:text-[#00f2e2] transition-colors"
+              className="text-white text-lg hover:text-[var(--accent-teal)] transition-colors"
               target="_blank"
               rel="noopener noreferrer"
             >
               AI Help
             </a>
           </li>
-          <li>
+          {/* <li>
             <Link
               to="/admin/login"
-              className="text-white text-lg hover:text-[#00f2e2] transition-colors"
+              className="text-white text-lg hover:text-[var(--accent-teal)] transition-colors"
               onClick={() => setIsMenuOpen(false)}
             >
               Admin Portal
             </Link>
-          </li>
+          </li> */}
           {currentUser ? (
             <>
               <li>
                 <Link
                   to="/profile"
-                  className="text-white text-lg hover:text-[#00f2e2] transition-colors"
+                  className="text-white text-lg hover:text-[var(--accent-teal)] transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Profile
@@ -226,7 +205,7 @@ const Header = () => {
               <li>
                 <button
                   onClick={handleLogout}
-                  className="text-white text-lg hover:text-[#00f2e2] transition-colors"
+                  className="text-white text-lg hover:text-[var(--accent-teal)] transition-colors"
                 >
                   Logout
                 </button>
@@ -235,7 +214,7 @@ const Header = () => {
                 <li>
                   <Link
                     to="/admin/dashboard"
-                    className="text-[#00f2e2] text-lg hover:text-[#00f2e2]/80 transition-colors"
+                    className="text-[var(--accent-teal)] text-lg hover:text-[var(--accent-teal)]/80 transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     Admin
@@ -245,28 +224,7 @@ const Header = () => {
             </>
           ) : (
             <>
-              {wantSubscription && (
-                <>
-                  <li>
-                    <Link
-                      to="/login"
-                      className="text-white text-lg hover:text-[#00f2e2] transition-colors"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      Login
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      to="/signup"
-                      className="bg-gradient-to-r from-[#6b48ff] to-[#00f2e2] text-white text-lg px-6 py-2 rounded-full hover:opacity-90 transition-opacity inline-block mt-2"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      Sign Up
-                    </Link>
-                  </li>
-                </>
-              )}
+              
             </>
           )}
         </ul>

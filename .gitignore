@@ -49,3 +49,5 @@ To add gradient to text:
 background: linear-gradient(to right,  #018878, #004D40);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;  
+
+.env.production

@@ -4,8 +4,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "./index.css";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import AuthProvider from "./context/AuthContext";
-import { SubscriptionToggleProvider } from "./context/SubscriptionToggleContext";
-import SubscriptionToggleControl from "./components/Admin/SubscriptionToggleControl";
+// import SubscriptionToggleControl from "./components/Admin/SubscriptionToggleControl";
 import AdminDashboard from "./components/Admin/Dashboard";
 import AdminUsers from "./components/Admin/AdminUsers";
 import AdminAnalytics from "./components/Admin/AdminAnalytics";
@@ -27,71 +26,71 @@ import About from "./About.jsx";
 import ContactUs from "./components/ContactUs.jsx";
 import Chatbot from "./components/Chatbot.jsx";
 //0
-import CarrierLanguageInput from "./components/0AICarrierGuidance/AICarrierCounsellingInput.jsx";
+import CarrierLanguageInput from "./components/carrierCrafting/0AICarrierGuidance/AICarrierCounsellingInput.jsx";
 // import AICarrierGuidance from "./components/0AICarrierGuidance/1AICarrierGuidance.jsx";
-import AICarrierGuidance from "./components/0AICarrierGuidance/1AICarrierGuidance.jsx";
+import AICarrierGuidance from "./components/carrierCrafting/0AICarrierGuidance/1AICarrierGuidance.jsx";
 //1
-import CarrierCounciling from "./components/1CarrierCounciling/1carrCounc.jsx";
-import CareerOutput from "./components/1CarrierCounciling/2carrierpage.jsx";
+import CarrierCounciling from "./components/carriercrafting/1CarrierCounciling/1carrCounc.jsx";
+import CareerOutput from "./components/carriercrafting/1CarrierCounciling/2carrierpage.jsx";
 //2
-import Assessment from "./components/2KnowledgeGap/3assessment.jsx";
-import Report from "./components/2KnowledgeGap/4report.jsx";
-import TopicsList from "./components/2KnowledgeGap/2topiclist.jsx";
+import Assessment from "./components/Learner/2KnowledgeGap/3assessment.jsx";
+import Report from "./components/Learner/2KnowledgeGap/4report.jsx";
+import TopicsList from "./components/Learner/2KnowledgeGap/2topiclist.jsx";
 //3
-import LessonPage from "./components/3LessionPlan/lessonpage.jsx";
-import PlannedPage from "./components/3LessionPlan/PlannedPage.jsx";
+import LessonPage from "./components/Learner/3LessionPlan/lessonpage.jsx";
+import PlannedPage from "./components/Learner/3LessionPlan/PlannedPage.jsx";
 //4
-import TopicLearning from "./components/4TopicLearningFiles/TopicLearning.jsx";
-import LearningTopic from "./components/4TopicLearningFiles/LearningTopic.jsx";
-import FinishedLearning from "./components/4TopicLearningFiles/FinishedLearning.jsx";
-import MCQTest from "./components/4TopicLearningFiles/MCQTest.jsx";
-import FinalResult from "./components/4TopicLearningFiles/FinalResult.jsx";
+import TopicLearning from "./components/Learner/4TopicLearningFiles/TopicLearning.jsx";
+import LearningTopic from "./components/Learner/4TopicLearningFiles/LearningTopic.jsx";
+import FinishedLearning from "./components/Learner/4TopicLearningFiles/FinishedLearning.jsx";
+import MCQTest from "./components/Learner/4TopicLearningFiles/MCQTest.jsx";
+import FinalResult from "./components/Learner/4TopicLearningFiles/FinalResult.jsx";
 //5
-import DotPointSummary from "./components/5DotPointSummary/DotPointSummary.jsx";
-import SummaryPage from "./components/5DotPointSummary/summaryPage.jsx";
+import DotPointSummary from "./components/Learner/5DotPointSummary/DotPointSummary.jsx";
+import SummaryPage from "./components/Learner/5DotPointSummary/summaryPage.jsx";
 //6
-import GenerateMCQs from "./components/6GenerateMCQs/GenerateMCQs.jsx";
-import Questions from "./components/6GenerateMCQs/Questions.jsx";
+import GenerateMCQs from "./components/Tutor/6GenerateMCQs/GenerateMCQs.jsx";
+import Questions from "./components/Tutor/6GenerateMCQs/Questions.jsx";
 //7
-import QandA from "./components/7Q&A/1QandA.jsx";
-import QandAsecondPage from "./components/7Q&A/2page.jsx";
+import QandA from "./components/Learner/7Q&A/1QandA.jsx";
+import QandAsecondPage from "./components/Learner/7Q&A/2page.jsx";
 //8
 import QuizPlay from "./components/8Quiz Play/1quizplay.jsx";
 import QuizPlayQuiz from "./components/8Quiz Play/2quiz.jsx";
 //9 and 10
-import FlashCards from "./components/9FlashCards/Flashcard.jsx";
-import PPt from "./components/10PPtContent/1PPt.jsx";
+import FlashCards from "./components/Tutor/9FlashCards/Flashcard.jsx";
+import PPt from "./components/Tutor/10PPtContent/1PPt.jsx";
 //11
-import LanguageLearning from "./components/11LanguageLearning/1languagelearning.jsx";
-import LearningParts from "./components/11LanguageLearning/2Learningparts.jsx";
-import LanguageQuiz from "./components/11LanguageLearning/3languageQuiz.jsx";
-import LanguageResult from "./components/11LanguageLearning/4languageResult.jsx";
+import LanguageLearning from "./components/carriercrafting/11LanguageLearning/1languagelearning.jsx";
+import LearningParts from "./components/carriercrafting/11LanguageLearning/2Learningparts.jsx";
+import LanguageQuiz from "./components/carriercrafting/11LanguageLearning/3languageQuiz.jsx";
+import LanguageResult from "./components/carriercrafting/11LanguageLearning/4languageResult.jsx";
 // import LanguageChat from "./components/11LanguageLearning/languagechat.jsx";
 //11b
-import LanguageAccelerator from "./components/11bLanguageAccelerator/1languageaccelerator.jsx";
-import AcceleratedPage from "./components/11bLanguageAccelerator/2acceleratedpage.jsx";
+import LanguageAccelerator from "./components/carriercrafting/11bLanguageAccelerator/1languageaccelerator.jsx";
+import AcceleratedPage from "./components/carriercrafting/11bLanguageAccelerator/2acceleratedpage.jsx";
 
 //12
-import LabAssistant from "./components/12LabAssistant/1labAssistant.jsx";
-import LabReport from "./components/12LabAssistant/2labreport.jsx";
+import LabAssistant from "./components/Learner/12LabAssistant/1labAssistant.jsx";
+import LabReport from "./components/Learner/12LabAssistant/2labreport.jsx";
 //13
-import AIJobHunt from "./components/13AIJobHunt/1AIhunt.jsx";
-import HuntedPage from "./components/13AIJobHunt/2huntedpage.jsx";
+import AIJobHunt from "./components/carriercrafting/13AIJobHunt/1AIhunt.jsx";
+import HuntedPage from "./components/carriercrafting/13AIJobHunt/2huntedpage.jsx";
 
 //14
-import MockInterview from "./components/14Mock Interview/1mockInterview.jsx";
-import InterviewSimulation from "./components/14Mock Interview/2InterviewSimulation.jsx";
-import InterviewResult from "./components/14Mock Interview/3InterviewResult.jsx";
+import MockInterview from "./components/carriercrafting/14Mock Interview/1mockInterview.jsx";
+import InterviewSimulation from "./components/carriercrafting/14Mock Interview/2InterviewSimulation.jsx";
+import InterviewResult from "./components/carriercrafting/14Mock Interview/3InterviewResult.jsx";
 
 import Profile from "./components/Profile.jsx";
 // Subscription Components
-import SubscriptionPage from "./components/Subscription/SubscriptionPage.jsx";
-import PaymentPage from "./components/Subscription/PaymentPage.jsx";
+// import SubscriptionPage from "./components/Subscription/SubscriptionPage.jsx";
+// import PaymentPage from "./components/Subscription/PaymentPage.jsx";
 import Header from "./components/Home/Header.jsx";
 import Footer from "./components/Home/Footer.jsx";
 import { Outlet } from "react-router";
 import ReviewSection from "./components/ZothernotRequired/Review.jsx"
-import SubscriptionToggleAdmin from "./components/Admin/SubscriptionToggleAdmin.jsx";
+// import SubscriptionToggleAdmin from "./components/Admin/SubscriptionToggleAdmin.jsx";
 function AppLayout() {
   return (
     <>
@@ -142,26 +141,26 @@ const router = createBrowserRouter([
     path: "/reset-password",
     element: <ResetPassword />,
   },
-  {
-    path: "/subscription",
-    element: (
-      <ProtectedRoute>
-        <Layout>
-          <SubscriptionPage />
-        </Layout>
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/payment",
-    element: (
-      <ProtectedRoute>
-        <Layout>
-          <PaymentPage />
-        </Layout>
-      </ProtectedRoute>
-    ),
-  },
+  // {
+  //   path: "/subscription",
+  //   element: (
+  //     <ProtectedRoute>
+  //       <Layout>
+  //         <SubscriptionPage />
+  //       </Layout>
+  //     </ProtectedRoute>
+  //   ),
+  // },
+  // {
+  //   path: "/payment",
+  //   element: (
+  //     <ProtectedRoute>
+  //       <Layout>
+  //         <PaymentPage />
+  //       </Layout>
+  //     </ProtectedRoute>
+  //   ),
+  // },
   {
     path: "/aboutUs",
     element: (
@@ -321,6 +320,15 @@ const router = createBrowserRouter([
     element: (
       <Layout>
         <GenerateMCQs />{" "}
+      </Layout>
+    ),
+  },
+  
+  {
+    path: "/generate-mcqs/questions",
+    element: (
+      <Layout>
+        <QuizPlayQuiz />{" "}
       </Layout>
     ),
   },
@@ -519,14 +527,14 @@ const router = createBrowserRouter([
       </Layout>
     ),
   },
-  {
-    path: "/admin/subscription-toggle",
-    element: (
-      <Layout>
-        <SubscriptionToggleAdmin />{" "}
-      </Layout>
-    ),
-  },
+  // {
+  //   path: "/admin/subscription-toggle",
+  //   element: (
+  //     <Layout>
+  //       <SubscriptionToggleAdmin />{" "}
+  //     </Layout>
+  //   ),
+  // },
   {
     path: "/admin/marketing",
     element: (
@@ -548,9 +556,7 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")).render(
   // <StrictMode>
   <AuthProvider>
-    <SubscriptionToggleProvider>
       <RouterProvider router={router} />
-    </SubscriptionToggleProvider>
   </AuthProvider>
   // {/* </StrictMode> */}
 );

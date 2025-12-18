@@ -1,14 +1,39 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import img3 from "../../../assets/inputimages/ailabassistant.jpg";
 import { useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
 import { IoFlaskOutline, IoSendSharp } from "react-icons/io5";
+import { useAuth } from "../../../context/AuthContext";
+import { FaExclamationCircle } from "react-icons/fa";
 
 const LabAssistant = () => {
   const navigate = useNavigate();
+  const { currentUser, isUserLoggedIn, Loading } = useAuth();
   const [warning, setWarning] = useState(false);
   const [methodType, setMethodType] = useState("general"); // Changed from methodentry
   const [specificMethod, setSpecificMethod] = useState(""); // New state for specific method input
+
+  useEffect(() => {
+    // Only check authentication if loading is complete
+    if (!Loading) {
+      const isLoggedIn = isUserLoggedIn(currentUser);
+      if (!isLoggedIn) {
+        navigate("/login");
+      }
+    }
+  }, [currentUser, navigate, isUserLoggedIn, Loading]);
+
+  // Show loading spinner while authentication is being checked
+  if (Loading) {
+    return (
+      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-6 relative overflow-hidden flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-t-4 border-[var(--accent-teal)] border-solid rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-xl text-[var(--accent-teal)]">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -26,6 +51,7 @@ const LabAssistant = () => {
         state: {
           topic: topic,
           method: method,
+          userId: currentUser.id
         },
       });
     } else {
@@ -88,8 +114,6 @@ const LabAssistant = () => {
                 onKeyDown={handleEnterPressed}
                 className="space-y-6"
               >
-
-
                 <div className="space-y-4">
                   <p className="text-teal-100">
                     Our AI-powered lab assistant will guide you through experiments and generate detailed lab reports.
@@ -160,9 +184,7 @@ const LabAssistant = () => {
                   {/* Warning Message */}
                   {warning && (
                     <div className="p-4 bg-red-500/20 border border-red-500 rounded-lg flex items-center space-x-3 animate-fadeIn">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                      </svg>
+                      <FaExclamationCircle className="h-7 w-7 text-white -500" />
                       <span className="text-white">Please fill all required fields.</span>
                     </div>
                   )}

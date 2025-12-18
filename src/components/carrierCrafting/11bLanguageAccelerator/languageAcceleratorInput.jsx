@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
 import img4 from "../../../assets/inputimages/learnlanguage.jpg";
 import LoadingSpinner from "../../LoadingSpinner"; // Importing the LoadingSpinner component
 //import SubscriptionCheck from "../Subscription/SubscriptionCheck";
+import { useAuth } from "../../../context/AuthContext";
 
 const LanguageAccelerator = () => {
   const [language, setLanguage] = useState("");
@@ -14,6 +15,30 @@ const LanguageAccelerator = () => {
   const [hasSubscription, setHasSubscription] = useState(false);
   const [plan, setPlan] = useState("none");
   const navigate = useNavigate();
+  const {currentUser , isUserLoggedIn, Loading} = useAuth();
+
+  useEffect(() => { 
+    // Only check authentication if loading is complete
+    if (!Loading) {
+      const isLoggedIn = isUserLoggedIn(currentUser);
+      if (!isLoggedIn) {
+        navigate("/login");
+      }
+    }
+  }, [currentUser, navigate, Loading]);
+
+  // Show loading spinner while authentication is being checked
+  if (Loading) {
+    return (
+      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-6 relative overflow-hidden flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-t-4 border-[var(--accent-teal)] border-solid rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-xl text-[var(--accent-teal)]">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+  
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,6 +56,7 @@ For date: ${date} and time: ${time}(dont display it in output)
 
     let data = {
       language: language,
+      userId: currentUser.id
     };
     if (language) {
       setWarning(false);
@@ -46,14 +72,14 @@ For date: ${date} and time: ${time}(dont display it in output)
     }
   };
   
-  const handleSubscriptionSuccess = (plan) => {
-    setHasSubscription(true);
-    setPlan(plan);
-  };
+  // const handleSubscriptionSuccess = (plan) => {
+  //   setHasSubscription(true);
+  //   setPlan(plan);
+  // };
 
-  const handleSubscriptionError = () => {
-    setHasSubscription(false);
-  };
+  // const handleSubscriptionError = () => {
+  //   setHasSubscription(false);
+  // };
 
   return (
     // <SubscriptionCheck

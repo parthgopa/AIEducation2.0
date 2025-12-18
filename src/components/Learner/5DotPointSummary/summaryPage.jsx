@@ -6,17 +6,24 @@ import LoadingSpinner from "../../LoadingSpinner";
 import ReactMarkdown from "react-markdown";
 
 import HomeButton from "../../HomeButton";
+import { useAuth } from "../../../context/AuthContext";
 
 const SummaryPage = () => {
   const [summary, setSummary] = useState("none");
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
-  const { subject, topic } = location.state;
+  const { subject, topic, userId } = location.state || { subject: '', topic: '', userId: '' };
   const date = new Date().toDateString();
   const time = new Date().toTimeString();
+  const { saveFeatureToDb, formData } = useAuth();
+  formData.activities.feature='Dot Point Summary'
 
   useEffect(() => {
+    if (!userId) {
+      navigate('/login');
+      return;
+    }
     let prompt = `Create knowledge-based and in depth dot point summary of the topic :'${topic}' within the subject:' ${subject}'.
 
 In the summary, include:
@@ -31,16 +38,32 @@ For date: '${date}' and time: '${time}'(dont display it in output)`;
 
     const fetchMCQs = async () => {
       setLoading(true);
+      formData.activities.input = prompt;
       await APIService({ question: prompt, onResponse: handleOnResponse });
     };
     fetchMCQs();
     // handleOnResponse("wowowowowo");
-  }, [topic]);
+  }, [topic, userId, navigate]);
 
   const handleOnResponse = (response) => {
     try {
-      setSummary(response["candidates"][0]["content"]["parts"][0]["text"]);
+      const summaryText = response["candidates"][0]["content"]["parts"][0]["text"];
+      setSummary(summaryText);
       setLoading(false);
+      
+      // Save to database
+      try {
+        formData.userId = userId;
+        formData.activities.output = summaryText;
+        if (response.usageMetadata) {
+          formData.activities.token.input = response.usageMetadata.promptTokenCount;
+          formData.activities.token.output = response.usageMetadata.candidatesTokenCount;
+          formData.activities.token.total = response.usageMetadata.totalTokenCount;
+        }
+        saveFeatureToDb(formData);
+      } catch (error) {
+        console.error("Error saving to database:", error);
+      }
     } catch (error) {
       console.error("Error fetching response:", error);
       setLoading(false);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router";
 import APIService from "../../API";
 import LoadingSpinner from "../../LoadingSpinner";
@@ -6,21 +6,23 @@ import ReactMarkdown from "react-markdown";
 import HomeButton from "../../HomeButton";
 // import { useAuth } from "../../../context/AuthContext";
 //import SubscriptionCheck from "../Subscription/SubscriptionCheck";
-import { FaCopy } from "react-icons/fa";
+import { FaCopy, FaFilePdf } from "react-icons/fa";
+import { useAuth } from "../../../context/AuthContext";
+
 
 const AICarrierGuidance = () => {
+  const navigate = useNavigate();
+  const { saveFeatureToDb , formData } = useAuth();
   const [plan, setPlan] = useState("none");
   const [loading, setLoading] = useState(true);
   const [copySuccess, setCopySuccess] = useState(false);
   const [downloadStarted, setDownloadStarted] = useState(false);
-  const [hasSubscription, setHasSubscription] = useState(false);
-
-  const navigate = useNavigate();
   const location = useLocation();
-  const { language } = location.state || { language: "English" };
-  const date = new Date().toDateString();
+  const { language, userId } = location.state || { language: "English", userId: "" };
+  // console.log(userId)
+  const date = new Date().toISOString();
   const time = new Date().toTimeString();
-  const { currentUser } = useAuth();
+  formData.activities.feature='AI Career Guidance'
 
   const fetchCareerGuidance = async () => {
     if (loading) {
@@ -34,6 +36,7 @@ Please provide the latest information on the above in ${language} language.
 Prepare your proper report which proper advice on the subject for date: ${date} and time: ${time}(dont display it in output)`;
 
       try {
+        formData.activities.input=prompt;
         await APIService({ question: prompt, onResponse: handleOnResponse });
       } catch (error) {
         console.error("Error calling API service:", error);
@@ -44,31 +47,24 @@ Prepare your proper report which proper advice on the subject for date: ${date} 
 
   // Use effect to fetch career guidance once subscription is confirmed
   useEffect(() => {
+    if (!userId){
+      navigate('/login');
+    }
     fetchCareerGuidance();
-
-    // // Only fetch if subscription is confirmed and we're still in loading state
-    // if (hasSubscription && loading) {
-    //   console.log('Subscription confirmed, fetching career guidance...');
-    //   fetchCareerGuidance();
-    // }
   }, []); // Remove loading from dependencies to prevent continuous calls
 
   const handleOnResponse = (response) => {
     try {
-      if (
-        response &&
-        response.candidates &&
-        response.candidates[0] &&
-        response.candidates[0].content &&
-        response.candidates[0].content.parts &&
-        response.candidates[0].content.parts[0]
-      ) {
-        setPlan(response.candidates[0].content.parts[0].text);
+      const text = response?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) {
+        setPlan(text);
+        formData.userId=userId;
+        formData.activities.output = text;
+        formData.activities.token.input=response.usageMetadata.promptTokenCount;
+        formData.activities.token.output=response.usageMetadata.candidatesTokenCount;
+        formData.activities.token.total=response.usageMetadata.totalTokenCount;
       } else {
-        console.error("Invalid response structure:", response);
-        setPlan(
-          "Sorry, we couldn't generate a response. Please try again later."
-        );
+        setPlan("Sorry, no guidance available right now.");
       }
       setLoading(false);
     } catch (error) {
@@ -77,6 +73,12 @@ Prepare your proper report which proper advice on the subject for date: ${date} 
         "An error occurred while processing your request. Please try again later."
       );
       setLoading(false);
+    }
+    finally{
+      // console.log(formData)
+      // backend APi call
+      const response = saveFeatureToDb(formData);
+
     }
   };
 
@@ -189,16 +191,6 @@ Prepare your proper report which proper advice on the subject for date: ${date} 
     });
   };
 
-  const handleSubscriptionSuccess = () => {
-    console.log("Subscription check succeeded, user has API calls available");
-    setHasSubscription(true);
-  };
-
-  const handleSubscriptionError = (error) => {
-    console.error("Subscription check error:", error.message);
-    setLoading(false);
-  };
-
   return (
     <div className="min-h-screen w-screen bg-[var(--primary-black)] text-white py-16 px-4">
       {/* Decorative elements */}
@@ -228,11 +220,6 @@ Prepare your proper report which proper advice on the subject for date: ${date} 
               <p className="mt-4 text-lg text-[var(--accent-teal)]">
                 Generating AI Career Guidance...
               </p>
-              {!hasSubscription && currentUser && (
-                <p className="mt-2 text-sm text-[var(--accent-teal)]/70">
-                  Checking subscription status...
-                </p>
-              )}
             </div>
           ) : (
             <div>
@@ -276,20 +263,7 @@ Prepare your proper report which proper advice on the subject for date: ${date} 
             >
               {copySuccess ? (
                 <>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5 text-green-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
+                  <FaCopy className="mr-2" />
                   <span>Copied!</span>
                 </>
               ) : (
@@ -312,103 +286,11 @@ Prepare your proper report which proper advice on the subject for date: ${date} 
                 </div>
               ) : (
                 <>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                    />
-                  </svg>
+                  <FaFilePdf className="mr-2" />
                   <span>Download PDF</span>
                 </>
               )}
             </button>
-          </div>
-        )}
-
-        {/* Additional Resources Section - Only show when not loading */}
-        {!loading && (
-          <div className="mt-8 bg-gradient-to-br from-[var(--primary-black)]/60 to-[var(--primary-violet)]/10 p-6 rounded-xl border border-[var(--accent-teal)]/10">
-            <h3 className="text-xl font-bold mb-4 text-[var(--accent-teal)]">
-              Additional Resources
-            </h3>
-            <ul className="space-y-3 text-white">
-              <li className="flex items-start">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-6 w-6 mr-2 text-[var(--accent-teal)] flex-shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                  />
-                </svg>
-                <span>
-                  Visit{" "}
-                  <a
-                    href="https://www.aicte-india.org/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[var(--accent-teal)] underline"
-                  >
-                    AICTE
-                  </a>{" "}
-                  for official AI curriculum and guidelines
-                </span>
-              </li>
-              <li className="flex items-start">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-6 w-6 mr-2 text-[var(--accent-teal)] flex-shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                  />
-                </svg>
-                <span>
-                  Explore free AI courses on platforms like Coursera, edX, and
-                  NPTEL
-                </span>
-              </li>
-              <li className="flex items-start">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-6 w-6 mr-2 text-[var(--accent-teal)] flex-shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
-                <span>
-                  Join AI communities like INAI (Intel AI) and NASSCOM's AI
-                  initiatives
-                </span>
-              </li>
-            </ul>
           </div>
         )}
       </div>

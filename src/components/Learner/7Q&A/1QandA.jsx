@@ -1,11 +1,13 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
 import { IoArrowForward } from "react-icons/io5";
 import { FaQuestionCircle, FaCheck, FaInfoCircle } from "react-icons/fa";
+import { useAuth } from "../../../context/AuthContext";
 
 const QandA = () => {
   const navigate = useNavigate();
+  const { currentUser, isUserLoggedIn, Loading } = useAuth();
   const [warning, setWarning] = useState(false);
   const [formData, setFormData] = useState({
     subject: "",
@@ -20,6 +22,28 @@ const QandA = () => {
   });
   const date = new Date().toDateString();
   const time = new Date().toTimeString();
+
+  useEffect(() => {
+    // Only check authentication if loading is complete
+    if (!Loading) {
+      const isLoggedIn = isUserLoggedIn(currentUser);
+      if (!isLoggedIn) {
+        navigate("/login");
+      }
+    }
+  }, [currentUser, navigate, isUserLoggedIn, Loading]);
+
+  // Show loading spinner while authentication is being checked
+  if (Loading) {
+    return (
+      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-6 relative overflow-hidden flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-t-4 border-[var(--accent-teal)] border-solid rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-xl text-[var(--accent-teal)]">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({
@@ -108,6 +132,7 @@ const QandA = () => {
           subject: subject,
           topic: topic,
           prompt: prompt,
+          userId: currentUser.id
         },
       });
     } else {

@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
 import { IoArrowForward } from "react-icons/io5";
-import { FaGraduationCap, FaBook, FaQuestionCircle, FaChalkboardTeacher } from "react-icons/fa";
+// import { FaGraduationCap, FaBook, FaQuestionCircle, FaChalkboardTeacher } from "react-icons/fa";
 import "./GenerateMCQs.css";
+import { useAuth } from "../../../context/AuthContext";
 
 const GenerateMCQs = () => {
   const navigate = useNavigate();
+  const { currentUser, isUserLoggedIn } = useAuth();
   const [formData, setFormData] = useState({
     subject: "",
     topic: "",
@@ -14,6 +16,13 @@ const GenerateMCQs = () => {
     numMCQs: "5"
   });
   const [warning, setWarning] = useState(false);
+
+  useEffect(() => {
+    const isLoggedIn = isUserLoggedIn(currentUser);
+    if (!isLoggedIn) {
+      navigate("/login");
+    }
+  }, [currentUser, navigate, isUserLoggedIn]);
 
   const handleChange = (e) => {
     const { id, value } = e.target;

@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import img4 from "../../../assets/inputimages/jobhunt.jpg";
 import LoadingSpinner from "../../LoadingSpinner";
 import HomeButton from "../../HomeButton";
+import { useAuth } from "../../../context/AuthContext";
+import { FaExclamationCircle, FaArrowRight } from "react-icons/fa";
 //import SubscriptionCheck from "../Subscription/SubscriptionCheck";
 
 const AIJobHunt = () => {
@@ -15,10 +17,33 @@ const AIJobHunt = () => {
   const [loading, setLoading] = useState(false);
   const [warning, setWarning] = useState(false);
   const [hasSubscription, setHasSubscription] = useState(false);
-
   const navigate = useNavigate();
   const inputRef = useRef(null);
   const activeInputId = useRef(null);
+
+  const { currentUser, isUserLoggedIn, Loading } = useAuth();
+
+  useEffect(() => {
+    // Only check authentication if loading is complete
+    if (!Loading) {
+      const isLoggedIn = isUserLoggedIn(currentUser);
+      if (!isLoggedIn) {
+        navigate("/login");
+      }
+    }
+  }, [currentUser, navigate, Loading]);
+
+  // Show loading spinner while authentication is being checked
+  if (Loading) {
+    return (
+      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-6 relative overflow-hidden flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-t-4 border-[var(--accent-teal)] border-solid rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-xl text-[var(--accent-teal)]">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Load saved form data on component mount
   useEffect(() => {
@@ -106,6 +131,7 @@ Please provide me the following details of Indian companies in valid JSON object
     let data = {
       initialPrompt: initialPrompt,
       formData: formData,
+      userId: currentUser.id
     };
 
     setWarning(false);
@@ -193,22 +219,6 @@ Please provide me the following details of Indian companies in valid JSON object
                           placeholder="e.g., John Smith"
                           ref={inputRef}
                         />
-                        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5 text-[var(--accent-teal)]"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                            />
-                          </svg>
-                        </div>
                       </div>
                     </div>
 
@@ -229,24 +239,6 @@ Please provide me the following details of Indian companies in valid JSON object
                           placeholder="e.g., B.Tech in Computer Science"
                           ref={inputRef}
                         />
-                        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5 text-[var(--accent-teal)]"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path d="M12 14l9-5-9-5-9 5 9 5z" />
-                            <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"
-                            />
-                          </svg>
-                        </div>
                       </div>
                     </div>
 
@@ -267,22 +259,6 @@ Please provide me the following details of Indian companies in valid JSON object
                           placeholder="e.g., Software Developer"
                           ref={inputRef}
                         />
-                        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5 text-[var(--accent-teal)]"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                            />
-                          </svg>
-                        </div>
                       </div>
                     </div>
 
@@ -304,22 +280,6 @@ Please provide me the following details of Indian companies in valid JSON object
                           onKeyDown={handleEnterPressed}
                           ref={inputRef}
                         />
-                        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5 text-[var(--accent-teal)]"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                            />
-                          </svg>
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -327,20 +287,7 @@ Please provide me the following details of Indian companies in valid JSON object
                   {/* Warning Message */}
                   {warning && (
                     <div className="p-4 bg-red-500/20 border border-red-500 rounded-lg flex items-center space-x-3 animate-fadeIn">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-6 w-6 text-red-500"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                        />
-                      </svg>
+                      <FaExclamationCircle size={24}/>
                       <span className="text-white">
                         Please fill all the fields to continue.
                       </span>
@@ -359,20 +306,7 @@ Please provide me the following details of Indian companies in valid JSON object
                       ) : (
                         <>
                           <span className="mr-2">Find Matching Companies</span>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5 transform group-hover:translate-x-1 transition-transform duration-300"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M14 5l7 7m0 0l-7 7m7-7H3"
-                            />
-                          </svg>
+                          <FaArrowRight size={24}/>
                         </>
                       )}
                     </button>

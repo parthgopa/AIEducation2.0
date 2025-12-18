@@ -4,22 +4,31 @@ import { useLocation, useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
 //import SubscriptionCheck from "../Subscription/SubscriptionCheck";
 import APIService from "../../API";
+import { useAuth } from "../../../context/AuthContext";
+
 
 const CareerOutput = () => {
   const location = useLocation(null);
   const navigate = useNavigate();
-  const { interest, language } = location.state || { interest: '', language: 'English' };
+  const { saveFeatureToDb , formData } = useAuth();
+
+  const { interest, language, userId } = location.state || { interest: '', language: 'English', userId: '' };
   const [copySuccess, setCopySuccess] = useState(false);
   const [plan, setPlan] = useState("");
   const [downloadStarted, setDownloadStarted] = useState(false);
   const [loading, setLoading] = useState(true);
   const date = new Date().toDateString();
   const time = new Date().toTimeString();
+  formData.activities.feature='Career Counselling'
+
   
   // Immediately start processing if subscription is disabled
   useEffect(() => {
+    if (!userId){
+      navigate('/login');
+    }
     processCareerGuidance();
-  }, []);
+  }, [userId]);
 
   const handleCopyToClipboard = () => {
     navigator.clipboard.writeText(plan);
@@ -75,6 +84,7 @@ Provide the output in a concise bullet-point list format and in ${language} lang
 For date: ${date} and time: ${time}(dont display it in output)`;
     
     try {
+      formData.activities.input=prompt;
       APIService({ question: prompt, onResponse: handleOnResponse });
     } catch (error) {
       console.error("Error calling API service:", error);
@@ -84,20 +94,30 @@ For date: ${date} and time: ${time}(dont display it in output)`;
 
   const handleOnResponse = (response) => {
     try {
-      if (response && response.candidates && response.candidates[0] && 
-          response.candidates[0].content && response.candidates[0].content.parts && 
-          response.candidates[0].content.parts[0] && response.candidates[0].content.parts[0].text) {
-        setPlan(response.candidates[0].content.parts[0].text);
-        setLoading(false);
+      const text = response?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) {
+        setPlan(text);
+        formData.userId=userId;
+        formData.activities.output = text;
+        formData.activities.token.input=response.usageMetadata.promptTokenCount;
+        formData.activities.token.output=response.usageMetadata.candidatesTokenCount;
+        formData.activities.token.total=response.usageMetadata.totalTokenCount;
       } else {
-        console.error("Invalid response format:", response);
-        setPlan("Error: Could not generate career guidance. Please try again.");
-        setLoading(false);
+        setPlan("Sorry, no guidance available right now.");
       }
+      setLoading(false);
     } catch (error) {
       console.error("Error processing response:", error);
-      setPlan("Error: Could not generate career guidance. Please try again.");
+      setPlan(
+        "An error occurred while processing your request. Please try again later."
+      );
       setLoading(false);
+    }
+    finally{
+      console.log(formData)
+      // backend APi call
+      const response = saveFeatureToDb(formData);
+
     }
   };
 

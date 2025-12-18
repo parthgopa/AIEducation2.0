@@ -7,16 +7,50 @@ export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [Loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // form data to save in database
+  let formData = {
+    userId :'', 
+    activities: {
+      feature:'',
+      input : '' , 
+      output : '' , 
+      token:{
+        input : '', 
+        output : '', 
+        total : ''
+      }
+    },
+  };
 
   // Load user from localStorage on mount
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
+    const storedUser = localStorage.getItem("userId");
     if (storedUser) {
-      setCurrentUser(JSON.parse(storedUser));
+      try {
+        api.post("/api/user/get-user-details", { userId: JSON.parse(storedUser) })
+          .then(response => {
+            console.log(response);
+            // Set current user from the API response
+            setCurrentUser(response.data.user);
+          })
+          .catch(error => {
+            console.error("Error fetching user details:", error);
+            // Fallback to stored user data if API fails
+            setCurrentUser(JSON.parse(storedUser));
+          })
+          .finally(() => {
+            setLoading(false);
+          });
+      } catch (error) {
+        console.error("Error parsing stored user:", error);
+        setCurrentUser(JSON.parse(storedUser));
+        setLoading(false);
+      }
+    } else {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   const login = async (email, password) => {
@@ -28,7 +62,9 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("userId", JSON.stringify(response.data.user.id));
       
+      // console.log(response.data.user.id)
       setCurrentUser(response.data.user);
+      console.log(response)
       return response;
     } catch (err) {
       setError(err.response?.data?.error || "An error occurred during login");
@@ -79,7 +115,7 @@ export const AuthProvider = ({ children }) => {
       const response = await api.put("/api/user/profile", userData);
       
       // Update user data in localStorage
-      localStorage.setItem("user", JSON.stringify(response.data));
+      // localStorage.setItem("user", JSON.stringify(response.data));
       
       setCurrentUser(response.data);
       return response.data;
@@ -89,14 +125,36 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const isUserLoggedIn = (currentuser) => {
+    if (!currentuser) return false;
+    if (!currentuser.id) return false;
+    return true;
+  };
+
+  const saveFeatureToDb= async (formData)=>  {
+    setError(null);
+    try {
+      const response = await api.post("/api/userfeature/save-feature", formData);
+      
+      return response;
+    } catch (err) {
+      setError(err.response?.data?.error || "An error occurred while saving to Database");
+      throw err;
+    }
+    
+  }
+
   const value = {
+    formData,
     currentUser,
-    loading,
+    Loading,
     error,
     login,
     register,
     logout,
     updateProfile,
+    isUserLoggedIn,
+    saveFeatureToDb
   };
 
   return (

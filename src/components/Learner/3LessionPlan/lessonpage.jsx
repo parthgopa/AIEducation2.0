@@ -3,16 +3,40 @@ import img3 from "../../../assets/inputimages/img3.jpg";
 import { useNavigate, useLocation } from "react-router";
 import HomeButton from "../../HomeButton";
 import { IoArrowForward } from "react-icons/io5";
+import { useAuth } from "../../../context/AuthContext";
 
 const LessonPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { currentUser, isUserLoggedIn, Loading } = useAuth();
   const [formData, setFormData] = useState({
     subject: "",
     topic: "",
     time: ""
   });
   const [warning, setWarning] = useState(false);
+
+  useEffect(() => {
+    // Only check authentication if loading is complete
+    if (!Loading) {
+      const isLoggedIn = isUserLoggedIn(currentUser);
+      if (!isLoggedIn) {
+        navigate("/login");
+      }
+    }
+  }, [currentUser, navigate, isUserLoggedIn, Loading]);
+
+  // Show loading spinner while authentication is being checked
+  if (Loading) {
+    return (
+      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-6 relative overflow-hidden flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-t-4 border-[var(--accent-teal)] border-solid rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-xl text-[var(--accent-teal)]">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Load saved form data from localStorage on component mount
   useEffect(() => {
@@ -42,7 +66,10 @@ const LessonPage = () => {
     e.preventDefault();
     if (formData.subject && formData.topic && formData.time) {
       navigate("/lessonpage/planned-page", {
-        state: formData
+        state: {
+          ...formData,
+          userId: currentUser.id
+        }
       });
     } else {
       setWarning(true);

@@ -5,17 +5,24 @@ import LoadingSpinner from "../../LoadingSpinner";
 import ReactMarkdown from "react-markdown";
 import HomeButton from "../../HomeButton";
 import { IoArrowBack, IoDocumentText, IoClipboard } from "react-icons/io5";
+import { useAuth } from "../../../context/AuthContext";
 
 const LabReport = () => {
   const [plan, setplan] = useState("none");
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
-  const { topic, method } = location.state;
+  const { topic, method, userId } = location.state || { topic: '', method: '', userId: '' };
   const date = new Date().toDateString();
   const time = new Date().toTimeString();
+  const { saveFeatureToDb, formData } = useAuth();
+  formData.activities.feature='Lab Assistant'
 
   useEffect(() => {
+    if (!userId) {
+      navigate('/login');
+      return;
+    }
     let prompt = `I have certain research plan on specific subject. Before commenting research process in laboratory I want your lab assistant services by making simulation through AI tool. You are my virtual lab assistant, make virtual simulations for the following research.  topic of the research - " ${topic}" and method of chemical process: "${method}"
 As my visual lab assistant help me to complete lab simulation of my above project.
 Prepare your Lab report in following format 
@@ -30,15 +37,31 @@ Safety measurement. For date: ${date} and time: ${time}(dont display it in outpu
 
     const fetchMCQs = async () => {
       setLoading(true);
+      formData.activities.input = prompt;
       await APIService({ question: prompt, onResponse: handleOnResponse });
     };
     fetchMCQs();
-  }, [topic, method]);
+  }, [topic, method, userId, navigate]);
 
   const handleOnResponse = (response) => {
     try {
-      setplan(response["candidates"][0]["content"]["parts"][0]["text"]);
+      const labReportText = response["candidates"][0]["content"]["parts"][0]["text"];
+      setplan(labReportText);
       setLoading(false);
+      
+      // Save to database
+      try {
+        formData.userId = userId;
+        formData.activities.output = labReportText;
+        if (response.usageMetadata) {
+          formData.activities.token.input = response.usageMetadata.promptTokenCount;
+          formData.activities.token.output = response.usageMetadata.candidatesTokenCount;
+          formData.activities.token.total = response.usageMetadata.totalTokenCount;
+        }
+        saveFeatureToDb(formData);
+      } catch (error) {
+        console.error("Error saving to database:", error);
+      }
     } catch (error) {
       console.error("Error fetching response:", error);
       setLoading(false);

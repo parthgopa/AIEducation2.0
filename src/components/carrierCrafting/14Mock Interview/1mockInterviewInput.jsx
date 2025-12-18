@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import img4 from "../../../assets/inputimages/mockinterview.jpg";
 import { useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
+import { useAuth } from "../../../context/AuthContext";
 // //import SubscriptionCheck from "../Subscription/SubscriptionCheck";
 
 const MockInterview = () => {
@@ -29,6 +30,14 @@ const MockInterview = () => {
   const date = new Date().toDateString();
   const time = new Date().toTimeString();
   const [hasSubscription, setHasSubscription] = useState(false);
+  const {currentUser , isUserLoggedIn} = useAuth();
+
+  useEffect(() => { 
+    const isLoggedIn = isUserLoggedIn(currentUser);
+    if (!isLoggedIn) {
+      navigate("/login");
+    }
+  }, [currentUser, navigate]);
 
   // Scroll to top when component mounts
   useEffect(() => {

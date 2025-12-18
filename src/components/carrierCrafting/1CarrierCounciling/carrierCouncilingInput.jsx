@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState , useEffect } from "react";
 import img1 from "../../../assets/inputimages/img1.jpg";
 import LoadingSpinner from "../../LoadingSpinner";
-import ReactMarkdown from "react-markdown";
-import APIService from "../../API";
+// import ReactMarkdown from "react-markdown";
+// import APIService from "../../API";
 import { useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
 import { useAuth } from "../../../context/AuthContext";
@@ -14,8 +14,30 @@ const CarrierCounciling = () => {
   const [interest, setInterest] = useState("");
   const [warning, setWarning] = useState(false);
   const [languageentry, setlanguageentry] = useState("English");
-
+  const {currentUser , isUserLoggedIn, Loading} = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => { 
+    // Only check authentication if loading is complete
+    if (!Loading) {
+      const isLoggedIn = isUserLoggedIn(currentUser);
+      if (!isLoggedIn) {
+        navigate("/login");
+      }
+    }
+  }, [currentUser, navigate, Loading]);
+
+  // Show loading spinner while authentication is being checked
+  if (Loading) {
+    return (
+      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-6 relative overflow-hidden flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-t-4 border-[var(--accent-teal)] border-solid rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-xl text-[var(--accent-teal)]">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleEnterPressed = (e) => {
     if (e.key === "Enter") {
@@ -39,6 +61,7 @@ const CarrierCounciling = () => {
     const state = {
       interest: interestValue,
       language: languageentry,
+      userId: currentUser.id
     };
     navigate("/carrier-counselling/output", {
       state: state,

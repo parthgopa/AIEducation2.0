@@ -25,9 +25,11 @@ jwt = JWTManager(app)
 
 # Connect to MongoDB
 mongo_uri = os.environ.get('MONGO_URI')
+db_name= os.environ.get('DB_NAME')
 client = MongoClient(mongo_uri)
-db = client.get_database('meri_shiksha')
+db = client.get_database(db_name)
 print("MongoDB URI:", mongo_uri)
+
 
 # Email configuration
 EMAIL_ADDRESS = os.environ.get('EMAIL_ADDRESS', 'merishiksha.noreply@gmail.com')
@@ -68,11 +70,13 @@ def send_email(to_email, subject, html_content):
 
 # Import routes
 from User.user_routes import user_bp
+from User.user_features import user_features
 from Admin.admin_routes import admin_bp
 from Marketing.marketing_routes import marketing_bp
 
 # Register blueprints
 app.register_blueprint(user_bp, url_prefix='/api/user')
+app.register_blueprint(user_features, url_prefix='/api/userfeature')
 app.register_blueprint(admin_bp, url_prefix='/api/admin')
 app.register_blueprint(marketing_bp, url_prefix='/api/marketing')
 
@@ -86,4 +90,5 @@ if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     # Set debug to False in production
     debug = os.environ.get('FLASK_ENV') == 'development'
-    app.run(host='0.0.0.0', port=port, debug=debug)
+    app.run(debug=True)
+

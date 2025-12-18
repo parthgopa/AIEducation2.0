@@ -1,13 +1,21 @@
 import { useNavigate } from "react-router";
 import img7 from "../../assets/inputimages/img1.jpg";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import HomeButton from "../HomeButton";
 import "./QuizPlay.css";
+import { useAuth } from "../../context/AuthContext";
 const QuizPlay = () => {
   const [levelentry, setlevelentry] = useState("Primary");
-
   const navigate = useNavigate();
+  const { currentUser, isUserLoggedIn } = useAuth();
   const [warning, setWarning] = useState(false);
+
+  useEffect(() => {
+    const isLoggedIn = isUserLoggedIn(currentUser);
+    if (!isLoggedIn) {
+      navigate("/login");
+    }
+  }, [currentUser, navigate, isUserLoggedIn]);
 
   const handleSubmit = (e) => {
     e.preventDefault();

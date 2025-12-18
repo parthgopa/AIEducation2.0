@@ -11,7 +11,7 @@ import string
 import hashlib
 import json
 from urllib.parse import urlencode
-
+from config import user_features_collection
 
 # Load environment variables
 load_dotenv()
@@ -309,6 +309,58 @@ def login():
     
     return jsonify({
         'token': access_token,
+        'user': {
+            'id': str(user['_id']),
+            'name': user.get('name'),
+            'email': user.get('email'),
+            'role': user.get('role'),
+            'max_api_calls': max_api_calls,
+            'api_calls_remaining': api_calls_remaining,
+            'has_subscription': has_subscription
+        }
+    }), 200
+
+@user_bp.route('/get-user-details', methods=['POST'])
+def get_user_details():
+    data = request.get_json()
+
+    # Extract data
+    id = data['userId']
+    
+    # Find user by ID
+    user = users_collection.find_one({'_id': ObjectId(id)})
+    
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    
+    # Ensure api_calls_remaining is initialized if not present
+    if 'api_calls_remaining' not in user:
+        users_collection.update_one(
+            {'_id': user['_id']},
+            {'$set': {'api_calls_remaining': user.get('max_api_calls', 50)}}
+        )
+    
+    # Get subscription status and API calls
+    max_api_calls = user.get('max_api_calls', 50)
+    api_calls_remaining = user.get('api_calls_remaining', max_api_calls)
+    
+    # Check subscription status
+    subscription = subscriptions_collection.find_one({'user_id': str(user['_id'])})
+    has_subscription = bool(subscription and subscription.get('status') == 'active')
+    
+    # Make sure api_calls_remaining is initialized
+    if api_calls_remaining is None:
+        api_calls_remaining = max_api_calls
+        # Update user with correct api_calls_remaining
+        users_collection.update_one(
+            {'_id': user['_id']},
+            {'$set': {'api_calls_remaining': api_calls_remaining}}
+        )
+    
+    # Log the user data being returned
+    print(f"User details - ID: {user['_id']}, API calls: {api_calls_remaining}/{max_api_calls}")
+    
+    return jsonify({
         'user': {
             'id': str(user['_id']),
             'name': user.get('name'),
@@ -658,3 +710,40 @@ def set_admin_role():
         'role': updated_user.get('role'),
         'message': 'User role updated to admin successfully'
     }), 200
+
+@user_bp.route('/user-history', methods=['POST'])
+def get_user_history():
+    data = request.get_json()
+    user_id = data.get('userId')
+
+    if not user_id:
+        return jsonify({'error': 'userId is required'}), 400
+
+    try:
+        data=user_features_collection.find({"userID": user_id}).sort('date',-1)
+
+        history_data=[]
+        for doc in data:
+            #Converts the Mongodb special objectId to string, else Frontend crashes
+            # by telling json object is not seriable
+            doc['_id']=str(doc['_id'])
+
+            #This asks: "Is this value a special MongoDB Object?"
+            if isinstance(doc.get('userID'), ObjectId):
+                doc['userID'] = str(doc['userID'])
+                
+            history_data.append(doc)
+
+        return jsonify({
+            'success': True,
+            'total_days': len(history_data),
+            'history': history_data
+        }), 200
+        
+    except Exception as e:
+        print(f"Error fetching user history: {str(e)}")
+        return jsonify({
+            'error': 'An error occurred while fetching user history',
+            'details': str(e)
+        }), 500
+

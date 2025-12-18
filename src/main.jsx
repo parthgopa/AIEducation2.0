@@ -26,12 +26,12 @@ import About from "./About.jsx";
 import ContactUs from "./components/ContactUs.jsx";
 import Chatbot from "./components/Chatbot.jsx";
 //0
-import CarrierLanguageInput from "./components/carrierCrafting/0AICarrierGuidance/AICarrierCounsellingInput.jsx";
+import AICarrierLanguageInput from "./components/carrierCrafting/0AICarrierGuidance/AICarrierCounsellingInput.jsx";
 // import AICarrierGuidance from "./components/0AICarrierGuidance/1AICarrierGuidance.jsx";
 import AICarrierGuidance from "./components/carrierCrafting/0AICarrierGuidance/1AICarrierGuidance.jsx";
 //1
-import CarrierCounciling from "./components/carriercrafting/1CarrierCounciling/1carrCounc.jsx";
-import CareerOutput from "./components/carriercrafting/1CarrierCounciling/2carrierpage.jsx";
+import CarrierCounciling from "./components/carrierCrafting/1CarrierCounciling/carrierCouncilingInput.jsx";
+import CareerOutput from "./components/carrierCrafting/1CarrierCounciling/carrierCouncelled.jsx";
 //2
 import Assessment from "./components/Learner/2KnowledgeGap/3assessment.jsx";
 import Report from "./components/Learner/2KnowledgeGap/4report.jsx";
@@ -61,28 +61,30 @@ import QuizPlayQuiz from "./components/8Quiz Play/2quiz.jsx";
 import FlashCards from "./components/Tutor/9FlashCards/Flashcard.jsx";
 import PPt from "./components/Tutor/10PPtContent/1PPt.jsx";
 //11
-import LanguageLearning from "./components/carriercrafting/11LanguageLearning/1languagelearning.jsx";
-import LearningParts from "./components/carriercrafting/11LanguageLearning/2Learningparts.jsx";
-import LanguageQuiz from "./components/carriercrafting/11LanguageLearning/3languageQuiz.jsx";
-import LanguageResult from "./components/carriercrafting/11LanguageLearning/4languageResult.jsx";
+import LanguageLearning from "./components/carrierCrafting/11LanguageLearning/languageLearningInput.jsx";
+import LearningParts from "./components/carrierCrafting/11LanguageLearning/2Learningparts.jsx";
+import LanguageQuiz from "./components/carrierCrafting/11LanguageLearning/3languageQuiz.jsx";
+import LanguageResult from "./components/carrierCrafting/11LanguageLearning/4languageResult.jsx";
 // import LanguageChat from "./components/11LanguageLearning/languagechat.jsx";
 //11b
-import LanguageAccelerator from "./components/carriercrafting/11bLanguageAccelerator/1languageaccelerator.jsx";
-import AcceleratedPage from "./components/carriercrafting/11bLanguageAccelerator/2acceleratedpage.jsx";
+import LanguageAccelerator from "./components/carrierCrafting/11bLanguageAccelerator/languageAcceleratorInput.jsx";
+import AcceleratedPage from "./components/carrierCrafting/11bLanguageAccelerator/2acceleratedpage.jsx";
 
 //12
 import LabAssistant from "./components/Learner/12LabAssistant/1labAssistant.jsx";
 import LabReport from "./components/Learner/12LabAssistant/2labreport.jsx";
 //13
-import AIJobHunt from "./components/carriercrafting/13AIJobHunt/1AIhunt.jsx";
-import HuntedPage from "./components/carriercrafting/13AIJobHunt/2huntedpage.jsx";
+import AIJobHunt from "./components/carrierCrafting/13AIJobHunt/1AIhuntInput.jsx";
+import HuntedPage from "./components/carrierCrafting/13AIJobHunt/2huntedpage.jsx";
 
 //14
-import MockInterview from "./components/carriercrafting/14Mock Interview/1mockInterview.jsx";
+import MockInterview from "./components/carrierCrafting/14Mock Interview/1mockInterviewInput.jsx";
 import InterviewSimulation from "./components/carriercrafting/14Mock Interview/2InterviewSimulation.jsx";
 import InterviewResult from "./components/carriercrafting/14Mock Interview/3InterviewResult.jsx";
 
 import Profile from "./components/Profile.jsx";
+// History Component
+import HistoryPage from "./components/History/HistoryPage.jsx";
 // Subscription Components
 // import SubscriptionPage from "./components/Subscription/SubscriptionPage.jsx";
 // import PaymentPage from "./components/Subscription/PaymentPage.jsx";
@@ -131,6 +133,10 @@ const router = createBrowserRouter([
     element: (<Layout><Profile /></Layout>),
   },
   {
+    path: "/history",
+    element: (<Layout><HistoryPage /></Layout>),
+  },
+  {
     path: "/forgot-password",
     element: (<Layout><ForgotPassword /></Layout>),
   },
@@ -165,335 +171,253 @@ const router = createBrowserRouter([
   {
     path: "/aboutUs",
     element: (
-      <Layout>
-        <About />
-      </Layout>
+      <Layout><About /></Layout>
     ),
   },
   {
     path: "/ContactUs",
     element: (
-      <Layout>
-        <ContactUs />
-      </Layout>
+      <Layout><ContactUs /></Layout>
     ),
   },
   {
     path: "/chatbot",
     element: (
-      <Layout>
-        <Chatbot />
-      </Layout>
+      <Layout><Chatbot /></Layout>
     ),
   },
 
   {
     path: "/ai-carrier-counselling-input",
     element: (
-      <Layout>
-        <CarrierLanguageInput />{" "}
-      </Layout>
+      <Layout><AICarrierLanguageInput /></Layout>
     ),
   },
   {
     path: "/ai-carrier-guidance",
     element: (
-      <Layout>
-        <AICarrierGuidance />{" "}
-      </Layout>
+      <Layout><AICarrierGuidance /></Layout>
     ),
   },
 
   {
     path: "/carrier-counselling-input",
     element: (
-      <Layout>
-        <CarrierCounciling />{" "}
-      </Layout>
+      <Layout><CarrierCounciling /></Layout>
     ),
   },
   {
     path: "/carrier-counselling/output",
     element: (
-      <Layout>
-        <CareerOutput />{" "}
-      </Layout>
+      <Layout><CareerOutput /></Layout>
     ),
   },
   {
     path: "/knowlwdgeGap-Topic-list",
     element: (
-      <Layout>
-        <TopicsList />{" "}
-      </Layout>
+      <Layout><TopicsList /></Layout>
     ),
   },
   {
     path: "/knowledge-gap/assessment",
     element: (
-      <Layout>
-        <Assessment />{" "}
-      </Layout>
+      <Layout><Assessment /></Layout>
     ),
   },
   {
     path: "/knowledge-gap/report",
     element: (
-      <Layout>
-        <Report />{" "}
-      </Layout>
+      <Layout><Report /></Layout>
     ),
   },
   {
     path: "/lesson-plan",
     element: (
-      <Layout>
-        <LessonPage />{" "}
-      </Layout>
+      <Layout><LessonPage /></Layout>
     ),
   },
   {
     path: "/lessonpage/planned-page",
     element: (
-      <Layout>
-        <PlannedPage />{" "}
-      </Layout>
+      <Layout><PlannedPage /></Layout>
     ),
   },
   {
     path: "/topic-learning",
     element: (
-      <Layout>
-        <TopicLearning />{" "}
-      </Layout>
+      <Layout><TopicLearning /></Layout>
     ),
   },
   {
     path: "/learning-topic",
     element: (
-      <Layout>
-        <LearningTopic />{" "}
-      </Layout>
+      <Layout><LearningTopic /></Layout>
     ),
   },
   {
     path: "/finished-learning",
     element: (
-      <Layout>
-        <FinishedLearning />{" "}
-      </Layout>
+      <Layout><FinishedLearning /></Layout>
     ),
   },
   {
     path: "/mcq-test",
     element: (
-      <Layout>
-        <MCQTest />{" "}
-      </Layout>
+      <Layout><MCQTest /></Layout>
     ),
   },
   {
     path: "/final-result",
     element: (
-      <Layout>
-        <FinalResult />{" "}
-      </Layout>
+      <Layout><FinalResult /></Layout>
     ),
   },
   {
     path: "/dotpoint-summary",
     element: (
-      <Layout>
-        <DotPointSummary />{" "}
-      </Layout>
+      <Layout><DotPointSummary /></Layout>
     ),
   },
   {
     path: "/dotpoint-summary/summary-page",
     element: (
-      <Layout>
-        <SummaryPage />{" "}
-      </Layout>
+      <Layout><SummaryPage /></Layout>
     ),
   },
   {
     path: "/generate-mcqs",
     element: (
-      <Layout>
-        <GenerateMCQs />{" "}
-      </Layout>
+      <Layout><GenerateMCQs /></Layout>
     ),
   },
 
   {
     path: "/generate-mcqs/questions",
     element: (
-      <Layout>
-        <QuizPlayQuiz />{" "}
-      </Layout>
+      <Layout><QuizPlayQuiz /></Layout>
     ),
   },
   {
     path: "/questions",
     element: (
-      <Layout>
-        <Questions />{" "}
-      </Layout>
+      <Layout><Questions /></Layout>
     ),
   },
   {
     path: "/q-and-a",
     element: (
-      <Layout>
-        <QandA />{" "}
-      </Layout>
+      <Layout><QandA /></Layout>
     ),
   },
   {
     path: "/q-and-a/2page",
     element: (
-      <Layout>
-        <QandAsecondPage />
-      </Layout>
+      <Layout><QandAsecondPage /></Layout>
     ),
   },
   {
     path: "/quiz-play",
     element: (
-      <Layout>
-        <QuizPlay />{" "}
-      </Layout>
+      <Layout><QuizPlay /></Layout>
     ),
   },
   {
     path: "/quiz-play/quiz",
     element: (
-      <Layout>
-        <QuizPlayQuiz />{" "}
-      </Layout>
+      <Layout><QuizPlayQuiz /></Layout>
     ),
   },
 
   {
     path: "/flash-cards",
     element: (
-      <Layout>
-        <FlashCards />{" "}
-      </Layout>
+      <Layout><FlashCards /></Layout>
     ),
   },
 
   {
     path: "/ppt-content",
     element: (
-      <Layout>
-        <PPt />{" "}
-      </Layout>
+      <Layout><PPt /></Layout>
     ),
   },
 
   {
     path: "/language-learning",
     element: (
-      <Layout>
-        <LanguageLearning />{" "}
-      </Layout>
+      <Layout><LanguageLearning /></Layout>
     ),
   },
   {
     path: "/learning-parts",
     element: (
-      <Layout>
-        <LearningParts />{" "}
-      </Layout>
+      <Layout><LearningParts /></Layout>
     ),
   },
   {
     path: "/language-quiz",
     element: (
-      <Layout>
-        <LanguageQuiz />{" "}
-      </Layout>
+      <Layout><LanguageQuiz /></Layout>
     ),
   },
   {
     path: "/language-result",
     element: (
-      <Layout>
-        <LanguageResult />{" "}
-      </Layout>
+      <Layout><LanguageResult /></Layout>
     ),
   },
   {
     path: "/language-accelerator",
     element: (
-      <Layout>
-        <LanguageAccelerator />{" "}
-      </Layout>
+      <Layout><LanguageAccelerator /></Layout>
     ),
   },
   {
     path: "/accelerated-page",
     element: (
-      <Layout>
-        <AcceleratedPage />{" "}
-      </Layout>
+      <Layout><AcceleratedPage /></Layout>
     ),
   },
   {
     path: "/lab-assistant",
     element: (
-      <Layout>
-        <LabAssistant />{" "}
-      </Layout>
+      <Layout><LabAssistant /></Layout>
     ),
   },
   {
     path: "/lab-report",
     element: (
-      <Layout>
-        <LabReport />{" "}
-      </Layout>
+      <Layout><LabReport /></Layout>
     ),
   },
   {
     path: "/ai-job-hunt",
     element: (
-      <Layout>
-        <AIJobHunt />{" "}
-      </Layout>
+      <Layout><AIJobHunt /></Layout>
     ),
   },
   {
     path: "/hunted-page",
     element: (
-      <Layout>
-        <HuntedPage />{" "}
-      </Layout>
+      <Layout><HuntedPage /></Layout>
     ),
   },
   {
     path: "/mock-interview",
     element: (
-      <Layout>
-        <MockInterview />{" "}
-      </Layout>
+      <Layout><MockInterview /></Layout>
     ),
   },
   {
     path: "/interview",
     element: (
-      <Layout>
-        <InterviewSimulation />{" "}
-      </Layout>
+      <Layout><InterviewSimulation /></Layout>
     ),
   },
   {
     path: "/interview-result",
     element: (
-      <Layout>
-        <InterviewResult />{" "}
-      </Layout>
+      <Layout><InterviewResult /></Layout>
     ),
   },
   {
@@ -513,17 +437,13 @@ const router = createBrowserRouter([
   {
     path: "/admin/users",
     element: (
-      <Layout>
-        <AdminUsers />{" "}
-      </Layout>
+      <Layout><AdminUsers /></Layout>
     ),
   },
   {
     path: "/admin/analytics",
     element: (
-      <Layout>
-        <AdminAnalytics />{" "}
-      </Layout>
+      <Layout><AdminAnalytics /></Layout>
     ),
   },
   // {
@@ -537,17 +457,13 @@ const router = createBrowserRouter([
   {
     path: "/admin/marketing",
     element: (
-      <Layout>
-        <MarketingDashboard />{" "}
-      </Layout>
+      <Layout><MarketingDashboard /></Layout>
     ),
   },
   {
     path: "/review-section",
     element: (
-      <Layout>
-        <ReviewSection />{" "}
-      </Layout>
+      <Layout><ReviewSection /></Layout>
     ),
   },
 ]);

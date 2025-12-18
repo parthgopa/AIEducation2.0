@@ -1,12 +1,36 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import img5 from "../../../assets/inputimages/img5.jpg";
 import { useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
+import { useAuth } from "../../../context/AuthContext";
 
 const DotPointSummary = () => {
   const [levelentry, setlevelentry] = useState("Primary");
   const [warning, setWarning] = useState(false);
   const navigate = useNavigate();
+  const { currentUser, isUserLoggedIn, Loading } = useAuth();
+
+  useEffect(() => {
+    // Only check authentication if loading is complete
+    if (!Loading) {
+      const isLoggedIn = isUserLoggedIn(currentUser);
+      if (!isLoggedIn) {
+        navigate("/login");
+      }
+    }
+  }, [currentUser, navigate, isUserLoggedIn, Loading]);
+
+  // Show loading spinner while authentication is being checked
+  if (Loading) {
+    return (
+      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-6 relative overflow-hidden flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-t-4 border-[var(--accent-teal)] border-solid rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-xl text-[var(--accent-teal)]">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -19,7 +43,7 @@ const DotPointSummary = () => {
         state: {
           subject: subject,
           topic: topic,
-          // level: level,
+          userId: currentUser.id
         },
       });
     } else {

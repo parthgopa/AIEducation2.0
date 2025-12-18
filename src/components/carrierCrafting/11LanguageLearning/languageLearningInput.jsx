@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
 import img4 from "../../../assets/inputimages/learnlanguage.jpg";
 import LoadingSpinner from "../../LoadingSpinner"; // Importing the LoadingSpinner component
 //import SubscriptionCheck from "../Subscription/SubscriptionCheck";
+import { useAuth } from "../../../context/AuthContext";
 
 const LanguageSelect = () => {
   const [language, setLanguage] = useState("");
@@ -12,8 +13,17 @@ const LanguageSelect = () => {
   const [hasSubscription, setHasSubscription] = useState(false);
   const date = new Date().toDateString();
   const time = new Date().toTimeString();
-
   const navigate = useNavigate();
+
+  const {currentUser , isUserLoggedIn} = useAuth();
+
+  useEffect(() => { 
+    const isLoggedIn = isUserLoggedIn(currentUser);
+    if (!isLoggedIn) {
+      navigate("/login");
+    }
+  }, [currentUser, navigate]);
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();

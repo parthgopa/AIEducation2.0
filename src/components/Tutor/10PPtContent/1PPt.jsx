@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import img5 from "../../../assets/inputimages/img7.jpg";
 import LoadingSpinner from "../../LoadingSpinner";
 import ReactMarkdown from "react-markdown";
@@ -6,16 +6,41 @@ import APIService from "../../API";
 import { useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
 import { IoDocumentTextOutline, IoClipboardOutline } from "react-icons/io5";
+import { useAuth } from "../../../context/AuthContext";
 
 const PPt = () => {
+  const navigate = useNavigate();
+  const { currentUser, isUserLoggedIn, Loading } = useAuth();
   const [loading, setLoading] = useState(false);
   const [pptcontent, setpptcontent] = useState("");
   const [warning, setWarning] = useState(false);
   const [Topic, setTopic] = useState("");
   const date = new Date().toDateString();
   const time = new Date().toTimeString();
+  const { saveFeatureToDb, formData } = useAuth();
+  formData.activities.feature='PPT Content'
 
-  const navigate = useNavigate();
+  useEffect(() => {
+    // Only check authentication if loading is complete
+    if (!Loading) {
+      const isLoggedIn = isUserLoggedIn(currentUser);
+      if (!isLoggedIn) {
+        navigate("/login");
+      }
+    }
+  }, [currentUser, navigate, isUserLoggedIn, Loading]);
+
+  // Show loading spinner while authentication is being checked
+  if (Loading) {
+    return (
+      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-6 relative overflow-hidden flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-t-4 border-[var(--accent-teal)] border-solid rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-xl text-[var(--accent-teal)]">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -36,6 +61,7 @@ For date: ${date} and time: ${time}(dont display it in output)
 `;
 
     setLoading(true);
+    formData.activities.input = prompt;
     APIService({ question: prompt, onResponse: handleOnResponse });
   };
 
@@ -46,6 +72,20 @@ For date: ${date} and time: ${time}(dont display it in output)
         setpptcontent(content);
       } else {
         throw new Error("Invalid response format.");
+      }
+      
+      // Save to database
+      try {
+        formData.userId = currentUser.id;
+        formData.activities.output = content;
+        if (response.usageMetadata) {
+          formData.activities.token.input = response.usageMetadata.promptTokenCount;
+          formData.activities.token.output = response.usageMetadata.candidatesTokenCount;
+          formData.activities.token.total = response.usageMetadata.totalTokenCount;
+        }
+        saveFeatureToDb(formData);
+      } catch (error) {
+        console.error("Error saving to database:", error);
       }
     } catch (error) {
       console.error("Error fetching response:", error);

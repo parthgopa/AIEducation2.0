@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import HomeButton from "../../HomeButton";
 import img2 from "../../../assets/inputimages/img2.jpg";
 import { FaPlus, FaTrash, FaRedo, FaCheck, FaArrowRight } from "react-icons/fa";
+import { useAuth } from "../../../context/AuthContext";
 //import SubscriptionCheck from "../Subscription/SubscriptionCheck";
 
 const TopicsList = () => {
@@ -19,8 +20,16 @@ const TopicsList = () => {
   const [startasssessmentbutton, setstartasssessmentbutton] = useState(false);
   const finaltopicsref = useRef("");
   const navigate = useNavigate();
+  const { currentUser, isUserLoggedIn } = useAuth();
   const date = new Date().toDateString();
   const time = new Date().toTimeString();
+
+  useEffect(() => {
+    const isLoggedIn = isUserLoggedIn(currentUser);
+    if (!isLoggedIn) {
+      navigate("/login");
+    }
+  }, [currentUser, navigate, isUserLoggedIn]);
 
   // Fetch topics from Gemini API
   const fetchTopicsFromAPI = async (e) => {

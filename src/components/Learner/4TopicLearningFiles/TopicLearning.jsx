@@ -3,18 +3,27 @@ import img4 from "../../../assets/inputimages/img4.jpg";
 import { useNavigate, useLocation } from "react-router";
 import HomeButton from "../../HomeButton";
 import "./TopicLearning.css";
+import { useAuth } from "../../../context/AuthContext";
 
 const TopicLearning = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { currentUser, isUserLoggedIn } = useAuth();
   const [formData, setFormData] = useState({
     topic: "",
     subject: "",
     parts: ""
   });
   const [warning, setWarning] = useState(false);
-  const navigate = useNavigate();
   const date = new Date().toDateString();
   const time = new Date().toTimeString();
+
+  useEffect(() => {
+    const isLoggedIn = isUserLoggedIn(currentUser);
+    if (!isLoggedIn) {
+      navigate("/login");
+    }
+  }, [currentUser, navigate, isUserLoggedIn]);
 
   // Load saved form data on component mount
   useEffect(() => {

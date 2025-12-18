@@ -5,6 +5,7 @@ import APIService from "../../API";
 import LoadingSpinner from "../../LoadingSpinner";
 import ReactMarkdown from "react-markdown";
 import { FaArrowLeft, FaCopy, FaDownload, FaCheckCircle } from "react-icons/fa";
+import { useAuth } from "../../../context/AuthContext";
 
 const QandAsecondPage = () => {
   const [questionSections, setQuestionSections] = useState({});
@@ -13,15 +14,22 @@ const QandAsecondPage = () => {
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { subject, topic, prompt } = location.state;
+  const { subject, topic, prompt, userId } = location.state || { subject: '', topic: '', prompt: '', userId: '' };
+  const { saveFeatureToDb, formData } = useAuth();
+  formData.activities.feature='Learning Q & A'
 
   useEffect(() => {
+    if (!userId) {
+      navigate('/login');
+      return;
+    }
     const APIcall = async () => {
       setLoading(true);
+      formData.activities.input = prompt;
       await APIService({ question: prompt, onResponse: handleOnResponse });
     };
     APIcall();
-  }, [topic, subject, prompt]);
+  }, [topic, subject, prompt, userId, navigate]);
 
   const parseQuestionTypes = (text) => {
     // Define the question types to look for
@@ -76,6 +84,20 @@ const QandAsecondPage = () => {
       const sections = parseQuestionTypes(fullText);
       setQuestionSections(sections);
       setLoading(false);
+      
+      // Save to database
+      try {
+        formData.userId = userId;
+        formData.activities.output = fullText;
+        if (response.usageMetadata) {
+          formData.activities.token.input = response.usageMetadata.promptTokenCount;
+          formData.activities.token.output = response.usageMetadata.candidatesTokenCount;
+          formData.activities.token.total = response.usageMetadata.totalTokenCount;
+        }
+        saveFeatureToDb(formData);
+      } catch (error) {
+        console.error("Error saving to database:", error);
+      }
     } catch (error) {
       console.error("Error fetching response:", error);
       setLoading(false);

@@ -13,7 +13,17 @@ const PlannedPage = () => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
-  const { subject, topic, time } = location.state;
+  const { subject, topic, time, userId } = location.state || { subject: '', topic: '', time: '', userId: '' };
+  const { saveFeatureToDb, formData } = useAuth();
+  formData.activities.feature='Lesson Plan'
+
+  useEffect(() => {
+    if (!userId) {
+      navigate('/login');
+      return;
+    }
+    generateLessonPlan();
+  }, [userId, navigate]);
 
   const generateLessonPlan = async () => {
     const prompt = `Generate a detailed lesson plan for the subject "${subject}" and topic "${topic}" for a duration of "${time}". The lesson plan should include the following sections:
@@ -29,6 +39,7 @@ const PlannedPage = () => {
     
     Format the lesson plan in a clear, organized manner with proper headings and bullet points where appropriate. Make it comprehensive yet concise, suitable for a teacher to follow easily.`;
 
+    formData.activities.input = prompt;
     setLoading(true);
     await APIService({ question: prompt, onResponse: handleOnResponse });
   };
@@ -38,6 +49,20 @@ const PlannedPage = () => {
       const lessonPlanText = response["candidates"][0]["content"]["parts"][0]["text"];
       setLessonPlan(lessonPlanText);
       setLoading(false);
+      
+      // Save to database
+      try {
+        formData.userId = userId;
+        formData.activities.output = lessonPlanText;
+        if (response.usageMetadata) {
+          formData.activities.token.input = response.usageMetadata.promptTokenCount;
+          formData.activities.token.output = response.usageMetadata.candidatesTokenCount;
+          formData.activities.token.total = response.usageMetadata.totalTokenCount;
+        }
+        saveFeatureToDb(formData);
+      } catch (error) {
+        console.error("Error saving to database:", error);
+      }
     } catch (error) {
       console.error("Error fetching response:", error);
       setLoading(false);
@@ -97,13 +122,13 @@ const PlannedPage = () => {
     }, [checkApiAccess]);
   };
     return (
-      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-6 relative overflow-hidden">
+      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-6 px-2 xs:px-4 relative overflow-hidden">
         {/* Decorative elements */}
         <div className="absolute top-20 right-10 w-64 h-64 bg-[var(--accent-teal)]/20 rounded-full blur-3xl"></div>
         <div className="absolute bottom-10 left-10 w-80 h-80 bg-[var(--primary-violet)]/20 rounded-full blur-3xl"></div>
         
         <div className="max-w-4xl mx-auto relative z-10">
-        <div className="bg-gradient-to-br from-[var(--primary-black)]/80 to-[var(--primary-violet)]/20 p-8 rounded-xl shadow-2xl border border-[var(--accent-teal)]/10 backdrop-blur-sm">
+        <div className="bg-gradient-to-br from-[var(--primary-black)]/80 to-[var(--primary-violet)]/20 p-2 xs:p-4 rounded-xl shadow-2xl border border-[var(--accent-teal)]/10 backdrop-blur-sm">
           <h2 className="text-3xl font-bold mb-6 text-center text-transparent bg-clip-text bg-gradient-to-r from-[var(--accent-teal)] via-white to-[var(--primary-violet)]">
             Lesson Plan: {topic}
           </h2>
@@ -112,21 +137,18 @@ const PlannedPage = () => {
             <div className="px-4 py-2 bg-[var(--primary-black)]/60 rounded-lg border border-[var(--accent-teal)]/20">
               <span className="text-[var(--accent-teal)]">Subject:</span> {subject}
             </div>
-            <div className="px-4 py-2 bg-[var(--primary-black)]/60 rounded-lg border border-[var(--accent-teal)]/20">
-              <span className="text-[var(--accent-teal)]">Duration:</span> {time}
-            </div>
+
           </div>
 
           {loading ? (
             <div className="flex justify-center items-center py-20">
               <LoadingSpinner />
-              <p className="ml-4 text-lg animate-pulse">Crafting your lesson plan...</p>
             </div>
           ) : (
             <>
               <div 
                 id="lesson-plan-container" 
-                className="bg-[var(--primary-black)]/60 p-6 rounded-xl border border-[var(--accent-teal)]/20 mb-6 max-h-[60vh] overflow-y-auto custom-scrollbar"
+                className="bg-[var(--primary-black)]/60 p-2 h-120 rounded-xl border border-[var(--accent-teal)]/20 mb-6 max-h-[90vh] overflow-y-auto custom-scrollbar"
               >
                 <ReactMarkdown className="prose prose-invert prose-headings:text-[var(--accent-teal)] prose-strong:text-white/90 prose-li:marker:text-[var(--accent-teal)] max-w-none">
                   {lessonPlan}

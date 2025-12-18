@@ -4,11 +4,14 @@ import APIService from "../../API";
 import LoadingSpinner from "../../LoadingSpinner";
 import ReactMarkdown from "react-markdown";
 import HomeButton from "../../HomeButton";
+import { FaCopy, FaDownload, FaArrowLeft } from "react-icons/fa";
 // //import SubscriptionCheck from "../Subscription/SubscriptionCheck";
 
 // Cache keys for localStorage
 const CACHE_KEY = 'jobHuntResponses';
 const FORMATTED_CACHE_KEY = 'jobHuntFormattedResponses';
+
+import { useAuth } from "../../../context/AuthContext";
 
 const HuntedPage = () => {
   const [summary, setSummary] = useState("none");
@@ -18,7 +21,9 @@ const HuntedPage = () => {
   const [hasSubscription, setHasSubscription] = useState(true); // Default to true to avoid loading issues
   const navigate = useNavigate();
   const location = useLocation(null);
-  const { initialPrompt } = location.state || { initialPrompt: null };
+  const { initialPrompt, userId } = location.state || { initialPrompt: null, userId: '' };
+  const { saveFeatureToDb, formData } = useAuth();
+  formData.activities.feature='AI Job Hunt'
 
   // Function to get response from cache
   const getFromCache = (prompt) => {
@@ -106,9 +111,12 @@ const HuntedPage = () => {
 
   // Load data from cache on component mount
   useEffect(() => {
-    // Check if we have a valid prompt
-    if (!initialPrompt) {
+    // Check if we have a valid prompt and userId
+    if (!initialPrompt || !userId) {
       setLoading(false);
+      if (!userId) {
+        navigate('/login');
+      }
       return;
     }
     
@@ -144,6 +152,7 @@ const HuntedPage = () => {
     
     const fetchData = async () => {
       try {
+        formData.activities.input = initialPrompt;
         await APIService({
           question: initialPrompt,
           onResponse: handleOnResponse,
@@ -166,12 +175,12 @@ const HuntedPage = () => {
       const jsonMatch = responseText.match(/\{[\s\S]*\}/); // Match anything between { and }
       
       if (!jsonMatch) {
-        throw new Error("Could not find valid JSON in the response");
+        throw new Error("Could not find valid JSON in response");
       }
       
       const jsonStr = jsonMatch[0];
       
-      // Parse the JSON data
+      // Parse JSON data
       const parsedData = JSON.parse(jsonStr);
       
       // Save to cache
@@ -180,9 +189,23 @@ const HuntedPage = () => {
       // Format and display
       setSummary(formatResponse(parsedData));
       setLoading(false);
+      
+      // Save to database
+      try {
+        formData.userId = userId;
+        formData.activities.output = JSON.stringify(parsedData);
+        if (response.usageMetadata) {
+          formData.activities.token.input = response.usageMetadata.promptTokenCount;
+          formData.activities.token.output = response.usageMetadata.candidatesTokenCount;
+          formData.activities.token.total = response.usageMetadata.totalTokenCount;
+        }
+        saveFeatureToDb(formData);
+      } catch (error) {
+        console.error("Error saving to database:", error);
+      }
     } catch (error) {
       console.error("Error processing response:", error);
-      setSummary("Error processing the job listings. Please try again.");
+      setSummary("Error processing job listings. Please try again.");
       setLoading(false);
     }
   };
@@ -225,7 +248,7 @@ const HuntedPage = () => {
 
   return (
     
-      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-6 relative overflow-hidden">
+      <div className="min-h-screen w-screen bg-gradient-to-br from-[var(--primary-black)] via-[var(--primary-violet)]/30 to-[var(--primary-black)] text-white py-10 px-4 relative overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute top-20 left-10 w-64 h-64 bg-[var(--accent-teal)]/20 rounded-full blur-3xl"></div>
       <div className="absolute bottom-10 right-10 w-80 h-80 bg-[var(--primary-violet)]/20 rounded-full blur-3xl"></div>
@@ -242,7 +265,7 @@ const HuntedPage = () => {
         </div>
 
         {/* Main Content */}
-        <div className="bg-gradient-to-br from-[var(--primary-black)]/80 to-[var(--primary-violet)]/20 p-8 rounded-xl shadow-2xl border border-[var(--accent-teal)]/10 backdrop-blur-sm mb-8">
+        <div className="bg-gradient-to-br from-[var(--primary-black)]/80 to-[var(--primary-violet)]/20 p-2 xs:p-4 rounded-xl shadow-2xl border border-[var(--accent-teal)]/10 backdrop-blur-sm mb-8 h-120">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16">
               <LoadingSpinner />
@@ -252,7 +275,7 @@ const HuntedPage = () => {
             <>
               <div
                 id="output-container"
-                className="p-6 rounded-lg bg-[var(--primary-black)]/40 border border-[var(--accent-teal)]/20 text-white overflow-auto max-h-[60vh] markdown-content"
+                className="p-3 h-116 sm:p-4 rounded-lg bg-[var(--primary-black)]/40 border border-[var(--accent-teal)]/20 text-white overflow-auto  markdown-content scroll-hidden"
               >
                 <ReactMarkdown
                   className="text-white"
@@ -275,9 +298,7 @@ const HuntedPage = () => {
               navigate(-1);
             }}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
+            <FaArrowLeft className="mr-2"/>
             Back to Search
           </button>
           
@@ -286,9 +307,7 @@ const HuntedPage = () => {
               className="px-6 py-3 bg-gradient-to-r from-[var(--accent-teal)] to-[var(--primary-violet)] text-white rounded-lg shadow-lg transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)] focus:ring-opacity-50 flex items-center justify-center"
               onClick={handleCopyToClipboard}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-              </svg>
+              <FaCopy className="mr-2"/>
               {copyStatus}
             </button>
             
@@ -296,9 +315,7 @@ const HuntedPage = () => {
               className="px-6 py-3 bg-gradient-to-r from-[var(--primary-violet)] to-[var(--accent-teal)] text-white rounded-lg shadow-lg transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[var(--accent-teal)] focus:ring-opacity-50 flex items-center justify-center"
               onClick={handleDownloadPdf}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
+              <FaDownload className="mr-2"/>
               {downloadStatus}
             </button>
           </div>
